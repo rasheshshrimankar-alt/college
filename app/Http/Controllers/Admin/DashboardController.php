@@ -1,18 +1,18 @@
 <?php
-namespace App\Http\Controllers\Admin;
+namespace App\\Http\\Controllers\\Admin;
 
-use App\Http\Controllers\Controller;
-use App\Models\Student;
-use App\Models\Faculty;
-use App\Models\Course;
-use App\Models\Department;
-use App\Models\Admission;
-use App\Models\FeePayment;
-use App\Models\Notice;
-use App\Models\Event;
-use App\Models\Complaint;
-use App\Models\Examination;
-use Illuminate\Support\Facades\DB;
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\Student;
+use App\\Models\\Faculty;
+use App\\Models\\Course;
+use App\\Models\\Department;
+use App\\Models\\Admission;
+use App\\Models\\FeePayment;
+use App\\Models\\Notice;
+use App\\Models\\Event;
+use App\\Models\\Complaint;
+use App\\Models\\Examination;
+use Illuminate\\Support\\Facades\\DB;
 
 class DashboardController extends Controller
 {
@@ -40,12 +40,16 @@ class DashboardController extends Controller
         $upcomingEvents    = Event::where('status', 'upcoming')
             ->orderBy('start_datetime')->take(4)->get();
 
-        // Use database-specific month extraction: PostgreSQL does not support MySQL's MONTH() function.
-        $monthExpression = DB::connection()->getDriverName() === 'pgsql'
-            ? 'EXTRACT(MONTH FROM payment_date)::integer'
-            : 'MONTH(payment_date)';
+        // Use a month extraction expression compatible with the active database.
+        $driver = DB::connection()->getDriverName();
 
-        $monthlyRevenue    = FeePayment::where('status', 'paid')
+        $monthExpression = match ($driver) {
+            'pgsql' => 'EXTRACT(MONTH FROM payment_date)::integer',
+            'sqlite' => "CAST(strftime('%m', payment_date) AS INTEGER)",
+            default => 'MONTH(payment_date)',
+        };
+
+        $monthlyRevenue = FeePayment::where('status', 'paid')
             ->selectRaw("$monthExpression as month, SUM(amount_paid) as total")
             ->groupBy('month')
             ->orderBy('month')
