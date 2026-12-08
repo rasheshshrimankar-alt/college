@@ -1,18 +1,17 @@
 <?php
-namespace App\\Http\\Controllers\\Admin;
+namespace App\Http\Controllers\Admin;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\Student;
-use App\\Models\\Faculty;
-use App\\Models\\Course;
-use App\\Models\\Department;
-use App\\Models\\Admission;
-use App\\Models\\FeePayment;
-use App\\Models\\Notice;
-use App\\Models\\Event;
-use App\\Models\\Complaint;
-use App\\Models\\Examination;
-use Illuminate\\Support\\Facades\\DB;
+use App\Http\Controllers\Controller;
+use App\Models\Student;
+use App\Models\Faculty;
+use App\Models\Course;
+use App\Models\Department;
+use App\Models\Admission;
+use App\Models\FeePayment;
+use App\Models\Event;
+use App\Models\Complaint;
+use App\Models\Examination;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -31,16 +30,15 @@ class DashboardController extends Controller
             'upcoming_exams'     => Examination::where('status', 'upcoming')->count(),
         ];
 
-        $recentAdmissions  = Admission::with('course', 'department')
+        $recentAdmissions = Admission::with('course', 'department')
             ->orderBy('created_at', 'desc')->take(5)->get();
 
         $recentFeePayments = FeePayment::with('student.user')
             ->orderBy('created_at', 'desc')->take(5)->get();
 
-        $upcomingEvents    = Event::where('status', 'upcoming')
+        $upcomingEvents = Event::where('status', 'upcoming')
             ->orderBy('start_datetime')->take(4)->get();
 
-        // Use a month extraction expression compatible with the active database.
         $driver = DB::connection()->getDriverName();
 
         $monthExpression = match ($driver) {
@@ -55,17 +53,22 @@ class DashboardController extends Controller
             ->orderBy('month')
             ->get();
 
-        $admissionByDept   = Admission::with('department')
+        $admissionByDept = Admission::with('department')
             ->selectRaw('department_id, COUNT(*) as count')
             ->groupBy('department_id')
             ->get();
 
-        $recentComplaints  = Complaint::with('user')
+        $recentComplaints = Complaint::with('user')
             ->orderBy('created_at', 'desc')->take(5)->get();
 
         return view('admin.dashboard', compact(
-            'stats', 'recentAdmissions', 'recentFeePayments',
-            'upcomingEvents', 'monthlyRevenue', 'admissionByDept', 'recentComplaints'
+            'stats',
+            'recentAdmissions',
+            'recentFeePayments',
+            'upcomingEvents',
+            'monthlyRevenue',
+            'admissionByDept',
+            'recentComplaints'
         ));
     }
 }
