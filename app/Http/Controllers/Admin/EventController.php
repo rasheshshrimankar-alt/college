@@ -33,10 +33,7 @@ class EventController extends Controller
             + ['created_by' => auth()->id()];
 
         if ($request->hasFile('image')) {
-            $file        = $request->file('image');
-            $name        = time() . '.' . $file->extension();
-            $file->move(public_path('uploads/events'), $name);
-            $data['image'] = $name;
+            $data['image'] = $request->file('image')->store('events', 'public');
         }
 
         Event::create($data);
