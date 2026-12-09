@@ -11,6 +11,9 @@
 <div class="col-md-6"><div class="sc-form-group"><label class="sc-label">Category *</label><select name="category" class="sc-select" required><option value="">Select</option><option value="exam">Exam</option><option value="fee">Fee</option><option value="event">Event</option><option value="holiday">Holiday</option><option value="general">General</option><option value="admission">Admission</option></select></div></div>
 <div class="col-md-6"><div class="sc-form-group"><label class="sc-label">Publish Date *</label><input type="date" name="publish_date" class="sc-input" value="{{ old('publish_date', date('Y-m-d')) }}" required></div></div>
 </div>
+<div class="row g-3">
+<div class="col-md-6"><div class="sc-form-group"><label class="sc-label">Target Audience *</label><select name="target" class="sc-select" required><option value="all" {{ old('target', 'all') === 'all' ? 'selected' : '' }}>Everyone</option><option value="students" {{ old('target') === 'students' ? 'selected' : '' }}>Students</option><option value="faculty" {{ old('target') === 'faculty' ? 'selected' : '' }}>Faculty</option><option value="admin" {{ old('target') === 'admin' ? 'selected' : '' }}>Administrators</option></select></div></div>
+</div>
 <div class="sc-form-group"><label class="sc-label">Content *</label><textarea name="content" class="sc-textarea" rows="5" required placeholder="Notice content...">{{ old('content') }}</textarea></div>
 <div class="row g-3">
 <div class="col-md-6"><div class="sc-form-group"><label class="sc-label">Expiry Date</label><input type="date" name="expiry_date" class="sc-input" value="{{ old('expiry_date') }}"></div></div>
