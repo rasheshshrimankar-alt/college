@@ -20,6 +20,22 @@ done
 echo "Ensuring default departments and courses exist..."
 php artisan db:seed --class=CourseCatalogSeeder --force
 
+# SQLite migrations run during container startup as root. Give the Apache
+# worker ownership of the SQLite file and its directory before serving requests.
+if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
+    DB_FILE="${DB_DATABASE:-/var/www/html/database/database.sqlite}"
+    case "$DB_FILE" in
+        /*) ;;
+        *) DB_FILE="/var/www/html/$DB_FILE" ;;
+    esac
+    DB_DIR="$(dirname "$DB_FILE")"
+    mkdir -p "$DB_DIR"
+    touch "$DB_FILE"
+    chown -R www-data:www-data "$DB_DIR"
+    chmod 775 "$DB_DIR"
+    chmod 664 "$DB_FILE"
+fi
+
 if [ -n "${INITIAL_ADMIN_EMAIL:-}" ] || [ -n "${INITIAL_ADMIN_PASSWORD:-}" ]; then
     echo "Creating or confirming the initial administrator account..."
     php artisan db:seed --class=RenderAdminSeeder --force
