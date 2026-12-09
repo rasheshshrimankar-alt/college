@@ -23,10 +23,13 @@ class ReportController extends Controller
             'revenue'    => FeePayment::where('status', 'paid')->sum('amount_paid'),
         ];
 
-        // Use database-specific month extraction: PostgreSQL does not support MySQL's MONTH() function.
-        $monthExpression = DB::connection()->getDriverName() === 'pgsql'
-            ? 'EXTRACT(MONTH FROM payment_date)::integer'
-            : 'MONTH(payment_date)';
+        // Use a month expression supported by the database configured for this deployment.
+        $driver = DB::connection()->getDriverName();
+        $monthExpression = match ($driver) {
+            'sqlite' => "CAST(strftime('%m', payment_date) AS INTEGER)",
+            'pgsql'  => 'EXTRACT(MONTH FROM payment_date)::integer',
+            default  => 'MONTH(payment_date)',
+        };
 
         $monthlyRevenue = FeePayment::where('status', 'paid')
             ->selectRaw("$monthExpression as month, SUM(amount_paid) as total")
