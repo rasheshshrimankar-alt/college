@@ -3,6 +3,11 @@ set -eu
 
 cd /var/www/html
 
+# Prepare writable upload folders for Laravel file uploads (including Events).
+mkdir -p /var/www/html/public/uploads/events
+chown -R www-data:www-data /var/www/html/public/uploads
+chmod -R u+rwX,g+rwX /var/www/html/public/uploads
+
 echo "Waiting for database and applying Laravel migrations..."
 attempt=1
 max_attempts=12
