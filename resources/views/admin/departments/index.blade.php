@@ -9,7 +9,7 @@
 <div class="sc-card dept-card" style="transition:all .3s" onmouseover="this.style.transform='translateY(-6px)'" onmouseout="this.style.transform='translateY(0)'">
 <div class="dept-icon"><i class="bi bi-building-fill"></i></div>
 <h4>{{ $dept->name }}</h4><div class="dept-badge mb-2">{{ $dept->code }}</div>
-<p>{{ Str::limit($dept->description,'',75) }}</p>
+<p>{{ Str::limit($dept->description ?? '', 75) }}</p>
 <div class="d-flex justify-content-around mt-3" style="border-top:1px solid var(--border);padding-top:1rem">
 <div class="text-center"><div style="font-size:1.3rem;font-weight:800;color:var(--primary)">{{ $dept->courses_count }}</div><div style="font-size:.7rem;color:var(--text-muted)">Courses</div></div>
 <div class="text-center"><div style="font-size:1.3rem;font-weight:800;color:var(--secondary)">{{ $dept->faculty_count }}</div><div style="font-size:.7rem;color:var(--text-muted)">Faculty</div></div>
