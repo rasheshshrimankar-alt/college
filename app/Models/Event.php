@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Support\Facades\Storage;
 
 class Event extends Model
 {
@@ -16,8 +17,8 @@ class Event extends Model
     public function creator() { return $this->belongsTo(User::class, 'created_by'); }
     public function getImageUrlAttribute(): string
     {
-        if ($this->image && file_exists(public_path('uploads/events/' . $this->image))) {
-            return asset('uploads/events/' . $this->image);
+        if ($this->image && Storage::disk('public')->exists($this->image)) {
+            return Storage::disk('public')->url($this->image);
         }
         return asset('images/event-default.jpg');
     }
